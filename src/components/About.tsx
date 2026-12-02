@@ -1,124 +1,67 @@
 import React from 'react';
-import { motion } from 'framer-motion';
-import { BookOpen, Award, Code } from 'lucide-react';
 
 export const About: React.FC = () => {
-  const cards = [
-    {
-      icon: <BookOpen size={24} className="text-brand-blue dark:text-brand-cyan" />,
-      title: 'Education',
-      desc: 'Master of Computer Applications (MCA) at PES University. BCA Graduate.',
-    },
-    {
-      icon: <Code size={24} className="text-brand-blue dark:text-brand-cyan" />,
-      title: 'Development',
-      desc: 'Full-stack development experience across web, cloud platforms, and databases.',
-    },
-    {
-      icon: <Award size={24} className="text-brand-blue dark:text-brand-cyan" />,
-      title: 'Cloud & AI',
-      desc: 'Passionate about serverless computing, AWS architectures, and LLM integrations.',
-    },
-  ];
-
-  const stats = [
-    { value: '3+', label: 'Featured Projects' },
-    { value: '5+', label: 'Certifications' },
-    { value: '7.21', label: 'BCA CGPA' },
-    { value: '2026', label: 'Graduation Year' },
-  ];
-
   return (
-    <section id="about" className="py-24 bg-white dark:bg-[#070b14] relative overflow-hidden">
-      {/* Decorative ambient dots */}
-      <div className="absolute top-1/4 left-10 w-72 h-72 bg-brand-blue/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-1/4 right-10 w-72 h-72 bg-brand-cyan/5 rounded-full blur-3xl pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <motion.h2 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="text-base font-semibold tracking-wider text-brand-blue dark:text-brand-cyan uppercase font-mono"
-          >
-            About Me
-          </motion.h2>
-          <motion.h3 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="mt-2 text-3xl sm:text-4xl font-bold font-display text-slate-900 dark:text-white"
-          >
-            Building software with passion & cloud scalability
-          </motion.h3>
-        </div>
-
-        {/* Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          {/* Left Panel: Description */}
-          <motion.div 
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
-            className="lg:col-span-7 space-y-6"
-          >
-            <h4 className="text-xl font-bold font-display text-slate-800 dark:text-slate-100">
-              MCA Student & Cloud & AI Enthusiast
-            </h4>
-            <p className="text-slate-650 dark:text-slate-400 leading-relaxed">
-              I am currently pursuing my Master of Computer Applications (MCA) at PES University. My academic background in Computer Applications and hands-on experience in software development have helped me build practical solutions across web development, cloud computing, and AI domains.
+    <section
+      id="about"
+      className="bg-[#EAE6DD] dark:bg-[#201F1B] text-[#191916] dark:text-[#F5F3EE] py-20 sm:py-24 border-b border-[#D8D2C7] dark:border-[#2E2D28]"
+    >
+      <div className="max-w-6xl mx-auto px-5 sm:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
+          {/* Section label */}
+          <div className="lg:col-span-4">
+            <p className="font-mono text-xs uppercase tracking-widest text-[#806747] dark:text-[#C4A47C]">
+              01 / About
             </p>
-            <p className="text-slate-650 dark:text-slate-400 leading-relaxed">
-              I enjoy working on innovative projects, exploring modern technologies, and continuously improving my technical and problem-solving abilities.
-            </p>
-            
-            {/* Stats row */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 pt-6">
-              {stats.map((stat, i) => (
-                <div key={i} className="text-center sm:text-left">
-                  <div className="text-3xl font-extrabold font-display text-brand-blue dark:text-brand-cyan">
-                    {stat.value}
-                  </div>
-                  <div className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mt-1">
-                    {stat.label}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </motion.div>
+            <h2 className="mt-3 font-editorial text-3xl sm:text-4xl font-medium tracking-tight text-[#191916] dark:text-[#F5F3EE]">
+              Practical engineering grounded in fundamentals
+            </h2>
+          </div>
 
-          {/* Right Panel: Cards */}
-          <motion.div 
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
-            className="lg:col-span-5 space-y-6"
-          >
-            {cards.map((card, idx) => (
-              <div 
-                key={idx} 
-                className="flex items-start gap-4 p-5 rounded-2xl glass-card border-slate-200/50 dark:border-slate-800/40 hover:scale-[1.01]"
-              >
-                <div className="p-3 bg-brand-blue/10 dark:bg-brand-blue/20 rounded-xl flex-shrink-0">
-                  {card.icon}
-                </div>
-                <div>
-                  <h5 className="font-bold text-slate-800 dark:text-slate-100 font-display">
-                    {card.title}
-                  </h5>
-                  <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                    {card.desc}
-                  </p>
-                </div>
+          {/* Editorial prose */}
+          <div className="lg:col-span-8 space-y-6 text-base sm:text-lg leading-relaxed text-[#5E5A52] dark:text-[#B2ADA3]">
+            <p className="text-[#191916] dark:text-[#F5F3EE] font-medium">
+              I am an MCA student at PES University, Bengaluru, interested in Java backend
+              development, software engineering, and building practical applications. I focus on
+              understanding how applications work internally, implementing backend functionality, and
+              developing maintainable software.
+            </p>
+
+            <p>
+              Alongside my coursework, I build academic and personal projects spanning static code
+              impact analysis in Java, RESTful API design, and database-backed web applications. I
+              prefer learning through implementation—structuring data models, handling validation
+              and edge cases, and writing tests to verify behavior—rather than stopping at
+              surface-level theory.
+            </p>
+
+            <div className="pt-6 border-t border-[#D8D2C7] dark:border-[#2E2D28] grid grid-cols-1 sm:grid-cols-3 gap-6 text-sm">
+              <div>
+                <p className="font-mono text-xs uppercase tracking-wider text-[#77736B] dark:text-[#B2ADA3]">
+                  Backend Focus
+                </p>
+                <p className="mt-1.5 font-medium text-[#191916] dark:text-[#F5F3EE]">
+                  Java, Spring Boot, Node.js, and structured REST APIs
+                </p>
               </div>
-            ))}
-          </motion.div>
+              <div>
+                <p className="font-mono text-xs uppercase tracking-wider text-[#77736B] dark:text-[#B2ADA3]">
+                  Data &amp; Testing
+                </p>
+                <p className="mt-1.5 font-medium text-[#191916] dark:text-[#F5F3EE]">
+                  MySQL, MongoDB, JUnit 5, and regression impact analysis
+                </p>
+              </div>
+              <div>
+                <p className="font-mono text-xs uppercase tracking-wider text-[#77736B] dark:text-[#B2ADA3]">
+                  Academic Status
+                </p>
+                <p className="mt-1.5 font-medium text-[#191916] dark:text-[#F5F3EE]">
+                  MCA at PES University · Expected July 2027
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>

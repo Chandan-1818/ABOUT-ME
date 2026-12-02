@@ -1,245 +1,318 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { CheckCircle2, X, Calendar, Award, ExternalLink } from 'lucide-react';
-import { certificatesData, type Certificate } from '../data/certificatesData';
+import React, { useEffect, useState } from 'react';
+import { ArrowUpRight, Maximize2, X } from 'lucide-react';
+import { certificatesData, type Certificate, type CertificateCategory } from '../data/certificatesData';
+
+type FilterType = 'all' | CertificateCategory;
 
 export const Certifications: React.FC = () => {
-  const [selectedCertificate, setSelectedCertificate] = useState<Certificate | null>(null);
+  const [filter, setFilter] = useState<FilterType>('all');
+  const [activeId, setActiveId] = useState<string>(certificatesData[0].id);
+  const [modalCert, setModalCert] = useState<Certificate | null>(null);
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-      },
-    },
-  };
+  const filteredCertificates =
+    filter === 'all'
+      ? certificatesData
+      : certificatesData.filter((cert) => cert.category === filter);
 
-  const cardVariants = {
-    hidden: { opacity: 0, scale: 0.95 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      transition: {
-        type: 'spring' as const,
-        stiffness: 100,
-        damping: 15
+  const activeCertificate =
+    filteredCertificates.find((c) => c.id === activeId) ?? filteredCertificates[0];
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setModalCert(null);
       }
-    },
-  };
+    };
+    if (modalCert) {
+      window.addEventListener('keydown', handleKeyDown);
+    }
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [modalCert]);
 
-  const modalVariants = {
-    hidden: { opacity: 0 },
-    visible: { opacity: 1 },
-    exit: { opacity: 0 }
-  };
+  const filterTabs: { id: FilterType; label: string; count: number }[] = [
+    { id: 'all', label: 'All Certificates', count: certificatesData.length },
+    {
+      id: 'cloud',
+      label: 'Cloud & Serverless',
+      count: certificatesData.filter((c) => c.category === 'cloud').length,
+    },
+    {
+      id: 'ai',
+      label: 'AI & Data Training',
+      count: certificatesData.filter((c) => c.category === 'ai').length,
+    },
+  ];
 
   return (
-    <section id="certifications" className="py-24 bg-white dark:bg-[#070b14] relative overflow-hidden">
-      {/* Decorative gradients */}
-      <div className="absolute top-1/3 left-10 w-80 h-80 bg-brand-blue/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-1/3 right-10 w-80 h-80 bg-brand-cyan/5 rounded-full blur-3xl pointer-events-none" />
+    <section
+      id="certifications"
+      className="bg-[#EAE6DD] dark:bg-[#201F1B] text-[#191916] dark:text-[#F5F3EE] py-20 sm:py-24 border-b border-[#D8D2C7] dark:border-[#2E2D28]"
+    >
+      <div className="max-w-6xl mx-auto px-5 sm:px-8">
+        {/* Section header & category filter */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-[#D8D2C7] dark:border-[#2E2D28]">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-widest text-[#806747] dark:text-[#C4A47C]">
+              05 / Certifications &amp; Training
+            </p>
+            <h2 className="mt-3 font-editorial text-3xl sm:text-4xl font-medium tracking-tight">
+              Verified Credentials
+            </h2>
+          </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <motion.h2 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="text-base font-semibold tracking-wider text-brand-blue dark:text-brand-cyan uppercase font-mono"
+          <div
+            role="tablist"
+            aria-label="Filter certificates by category"
+            className="flex flex-wrap items-center gap-6"
           >
-            Achievements
-          </motion.h2>
-          <motion.h3 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="mt-2 text-3xl sm:text-4xl font-bold font-display text-slate-900 dark:text-white"
-          >
-            Certifications & Training
-          </motion.h3>
+            {filterTabs.map((tab) => {
+              const isSelected = filter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => setFilter(tab.id)}
+                  className={`pb-1.5 text-sm transition-colors border-b-2 cursor-pointer ${
+                    isSelected
+                      ? 'border-[#806747] dark:border-[#C4A47C] text-[#191916] dark:text-[#F5F3EE] font-medium'
+                      : 'border-transparent text-[#5E5A52] dark:text-[#B2ADA3] hover:text-[#191916] dark:hover:text-[#F5F3EE]'
+                  }`}
+                >
+                  {tab.label}{' '}
+                  <span className="font-mono text-xs text-[#77736B] dark:text-[#B2ADA3]">
+                    ({tab.count})
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Certifications Grid */}
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-50px' }}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
-        >
-          {certificatesData.map((cert) => (
-            <motion.div
-              key={cert.id}
-              variants={cardVariants}
-              className="flex flex-col rounded-2xl glass-card border-slate-200/50 dark:border-slate-800/40 relative group overflow-hidden hover:shadow-xl"
-            >
-              {/* Certificate Image Preview */}
-              <div className="relative h-48 overflow-hidden bg-slate-100 dark:bg-slate-900">
-                <img
-                  src={cert.imageUrl}
-                  alt={cert.title}
-                  loading="lazy"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+        {/* Editorial Split Layout: Index on Left, Uncropped Preview on Right */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 pt-8 items-start">
+          {/* Certificate List */}
+          <div className="lg:col-span-7">
+            <ol className="divide-y divide-[#D8D2C7] dark:divide-[#2E2D28] border-b border-[#D8D2C7] dark:border-[#2E2D28]">
+              {filteredCertificates.map((cert, index) => {
+                const isSelected = activeCertificate?.id === cert.id;
+                const displayNumber = String(index + 1).padStart(2, '0');
+
+                return (
+                  <li key={cert.id} className="py-4 sm:py-5">
+                    <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setActiveId(cert.id)}
+                        className="text-left flex items-baseline gap-4 group cursor-pointer flex-1"
+                      >
+                        <span
+                          className={`font-mono text-xs shrink-0 ${
+                            isSelected
+                              ? 'text-[#806747] dark:text-[#C4A47C] font-medium'
+                              : 'text-[#77736B] dark:text-[#B2ADA3]'
+                          }`}
+                        >
+                          {displayNumber}
+                        </span>
+                        <div>
+                          <span
+                            className={`text-base font-medium block transition-colors ${
+                              isSelected
+                                ? 'text-[#806747] dark:text-[#C4A47C]'
+                                : 'text-[#191916] dark:text-[#F5F3EE] group-hover:text-[#806747] dark:group-hover:text-[#C4A47C]'
+                            }`}
+                          >
+                            {cert.title}
+                          </span>
+                          <span className="text-sm text-[#5E5A52] dark:text-[#B2ADA3] block mt-0.5">
+                            {cert.issuer}
+                          </span>
+                          {cert.details && (
+                            <span className="text-xs text-[#77736B] dark:text-[#B2ADA3] block mt-1">
+                              {cert.details}
+                            </span>
+                          )}
+                        </div>
+                      </button>
+
+                      <div className="flex items-center justify-between sm:justify-end gap-4 pl-8 sm:pl-0 shrink-0">
+                        <span className="font-mono text-xs text-[#77736B] dark:text-[#B2ADA3]">
+                          {cert.issueDate}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveId(cert.id);
+                            setModalCert(cert);
+                          }}
+                          className="inline-flex items-center gap-1 text-xs font-mono uppercase tracking-wider text-[#191916] dark:text-[#F5F3EE] hover:text-[#806747] dark:hover:text-[#C4A47C] underline underline-offset-4 cursor-pointer"
+                          aria-label={`View full certificate for ${cert.title}`}
+                        >
+                          <span>View</span>
+                          <Maximize2 size={12} aria-hidden="true" />
+                        </button>
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+
+            {/* Resume note on additional training badges */}
+            <p className="mt-6 text-xs text-[#5E5A52] dark:text-[#B2ADA3] leading-relaxed">
+              Additional training listed on resume: Oracle Java Foundation Training &amp; Assessment,
+              Oracle Database Explorer, and Oracle AI for You (badges).
+            </p>
+          </div>
+
+          {/* Uncropped Certificate Preview Panel (Desktop & Tablet) */}
+          {activeCertificate && (
+            <div className="lg:col-span-5 lg:sticky lg:top-24 lg:border-l lg:border-[#D8D2C7] dark:lg:border-[#2E2D28] lg:pl-8">
+              <div className="flex items-center justify-between gap-4 mb-3">
+                <span className="font-mono text-xs uppercase tracking-widest text-[#77736B] dark:text-[#B2ADA3]">
+                  Document Preview
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setModalCert(activeCertificate)}
+                  className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-[#806747] dark:text-[#C4A47C] hover:underline underline-offset-4 cursor-pointer"
+                >
+                  <span>Expand Full View</span>
+                  <Maximize2 size={12} aria-hidden="true" />
+                </button>
               </div>
 
-              {/* Content */}
-              <div className="p-6 flex-1 flex flex-col">
-                {/* Header */}
-                <div className="flex items-start justify-between mb-4">
-                  <div className="flex-1">
-                    <h4 className="text-lg font-bold font-display text-slate-900 dark:text-white group-hover:text-brand-blue dark:group-hover:text-brand-cyan transition-colors leading-snug">
-                      {cert.title}
-                    </h4>
-                    <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mt-2">
-                      {cert.issuer}
-                    </p>
-                  </div>
-                  
-                  {/* Verified badge */}
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold font-sans text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 px-2.5 py-1 rounded-full border border-emerald-250/20 shrink-0 ml-3">
-                    <CheckCircle2 size={12} />
-                    Verified
-                  </span>
-                </div>
+              <button
+                type="button"
+                onClick={() => setModalCert(activeCertificate)}
+                className="block w-full bg-[#F5F3EE] dark:bg-[#191916] border border-[#D8D2C7] dark:border-[#2E2D28] cursor-zoom-in"
+                aria-label={`Open full view of ${activeCertificate.title}`}
+              >
+                <img
+                  src={encodeURI(activeCertificate.imageUrl)}
+                  alt={`${activeCertificate.title} certificate issued by ${activeCertificate.issuer}`}
+                  className="w-full h-auto object-contain block"
+                />
+              </button>
 
-                {/* Details */}
-                <div className="space-y-2 mb-4">
-                  <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                    <Calendar size={12} />
-                    <span>{cert.issueDate}</span>
-                  </div>
-                  {cert.credentialId && cert.credentialId !== 'Not Mentioned' && (
-                    <div className="text-xs text-slate-500 dark:text-slate-400">
-                      ID: {cert.credentialId}
-                    </div>
-                  )}
-                </div>
-
-                {/* Skills Badges */}
-                {cert.skills && cert.skills.length > 0 && (
-                  <div className="flex flex-wrap gap-2 mb-4">
-                    {cert.skills.map((skill, index) => (
-                      <span
-                        key={index}
-                        className="text-xs font-medium px-2.5 py-1 rounded-full bg-brand-blue/10 dark:bg-brand-cyan/10 text-brand-blue dark:text-brand-cyan border border-brand-blue/20 dark:border-brand-cyan/20"
-                      >
-                        {skill}
-                      </span>
-                    ))}
-                  </div>
+              <div className="mt-4 space-y-2">
+                <h3 className="font-editorial text-xl font-medium text-[#191916] dark:text-[#F5F3EE]">
+                  {activeCertificate.title}
+                </h3>
+                <p className="text-sm text-[#5E5A52] dark:text-[#B2ADA3]">
+                  {activeCertificate.issuer} · {activeCertificate.issueDate}
+                </p>
+                {activeCertificate.credentialId && (
+                  <p className="font-mono text-xs text-[#77736B] dark:text-[#B2ADA3] break-all">
+                    {activeCertificate.credentialId}
+                  </p>
                 )}
 
-                {/* Action Button */}
-                <div className="mt-auto pt-4 border-t border-slate-100/50 dark:border-slate-800/50">
-                  <button
-                    onClick={() => setSelectedCertificate(cert)}
-                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-900 border border-slate-200/50 dark:border-slate-800 rounded-xl hover:bg-brand-blue hover:text-white dark:hover:bg-brand-cyan dark:hover:text-white transition-all duration-300 group-hover:shadow-lg"
+                <div className="pt-2 flex flex-wrap items-center gap-5 text-xs font-mono uppercase tracking-wider">
+                  <a
+                    href={encodeURI(activeCertificate.imageUrl)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-[#191916] dark:text-[#F5F3EE] hover:text-[#806747] dark:hover:text-[#C4A47C] underline underline-offset-4"
                   >
-                    <ExternalLink size={14} />
-                    View Certificate
-                  </button>
-                </div>
-              </div>
-            </motion.div>
-          ))}
-        </motion.div>
+                    <span>Open Original File</span>
+                    <ArrowUpRight size={13} aria-hidden="true" />
+                  </a>
 
-        {/* Certificate Modal */}
-        <AnimatePresence>
-          {selectedCertificate && (
-            <motion.div
-              variants={modalVariants}
-              initial="hidden"
-              animate="visible"
-              exit="exit"
-              className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
-              onClick={() => setSelectedCertificate(null)}
-            >
-              <motion.div
-                initial={{ scale: 0.9, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.9, opacity: 0 }}
-                transition={{ duration: 0.2 }}
-                className="relative max-w-4xl w-full max-h-[90vh] overflow-auto bg-white dark:bg-slate-900 rounded-2xl shadow-2xl"
-                onClick={(e) => e.stopPropagation()}
-              >
-                {/* Close Button */}
-                <button
-                  onClick={() => setSelectedCertificate(null)}
-                  className="absolute top-4 right-4 z-10 p-2 bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm rounded-full shadow-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                  aria-label="Close modal"
-                >
-                  <X size={20} className="text-slate-700 dark:text-slate-300" />
-                </button>
-
-                {/* Certificate Image */}
-                <img
-                  src={selectedCertificate.imageUrl}
-                  alt={selectedCertificate.title}
-                  className="w-full h-auto"
-                />
-
-                {/* Certificate Details */}
-                <div className="p-6 border-t border-slate-200 dark:border-slate-800">
-                  <h3 className="text-2xl font-bold font-display text-slate-900 dark:text-white mb-2">
-                    {selectedCertificate.title}
-                  </h3>
-                  <p className="text-lg text-slate-600 dark:text-slate-400 mb-4">
-                    {selectedCertificate.issuer}
-                  </p>
-                  
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-                    <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
-                      <Calendar size={16} />
-                      <span>Issue Date: {selectedCertificate.issueDate}</span>
-                    </div>
-                    {selectedCertificate.credentialId && selectedCertificate.credentialId !== 'Not Mentioned' && (
-                      <div className="text-sm text-slate-500 dark:text-slate-400">
-                        Credential ID: {selectedCertificate.credentialId}
-                      </div>
-                    )}
-                  </div>
-
-                  {selectedCertificate.skills && selectedCertificate.skills.length > 0 && (
-                    <div className="mb-6">
-                      <h4 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">Skills</h4>
-                      <div className="flex flex-wrap gap-2">
-                        {selectedCertificate.skills.map((skill, index) => (
-                          <span
-                            key={index}
-                            className="text-sm font-medium px-3 py-1.5 rounded-full bg-brand-blue/10 dark:bg-brand-cyan/10 text-brand-blue dark:text-brand-cyan border border-brand-blue/20 dark:border-brand-cyan/20"
-                          >
-                            {skill}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {selectedCertificate.credentialUrl && (
+                  {activeCertificate.verifyUrl && (
                     <a
-                      href={selectedCertificate.credentialUrl}
+                      href={activeCertificate.verifyUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-brand-blue dark:bg-brand-cyan rounded-xl hover:opacity-90 transition-opacity"
+                      className="inline-flex items-center gap-1 text-[#806747] dark:text-[#C4A47C] hover:underline underline-offset-4"
                     >
-                      <ExternalLink size={16} />
-                      View Credential URL
+                      <span>Verification Portal</span>
+                      <ArrowUpRight size={13} aria-hidden="true" />
                     </a>
                   )}
                 </div>
-              </motion.div>
-            </motion.div>
+              </div>
+            </div>
           )}
-        </AnimatePresence>
+        </div>
       </div>
+
+      {/* Accessible Full-Aspect-Ratio Certificate Modal */}
+      {modalCert && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="certificate-modal-title"
+          className="fixed inset-0 z-50 bg-[#191916]/85 flex items-center justify-center p-4 sm:p-8"
+          onClick={() => setModalCert(null)}
+        >
+          <div
+            className="bg-[#F5F3EE] dark:bg-[#191916] text-[#191916] dark:text-[#F5F3EE] border border-[#D8D2C7] dark:border-[#2E2D28] max-w-4xl w-full max-h-[92vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-[#D8D2C7] dark:border-[#2E2D28]">
+              <div>
+                <h3 id="certificate-modal-title" className="font-editorial text-xl font-medium">
+                  {modalCert.title}
+                </h3>
+                <p className="text-xs text-[#5E5A52] dark:text-[#B2ADA3]">
+                  {modalCert.issuer} · {modalCert.issueDate}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setModalCert(null)}
+                aria-label="Close certificate view"
+                className="p-2 text-[#191916] dark:text-[#F5F3EE] hover:text-[#806747] dark:hover:text-[#C4A47C] transition-colors cursor-pointer"
+              >
+                <X size={20} aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="p-4 sm:p-6 bg-[#EAE6DD] dark:bg-[#201F1B]">
+              <img
+                src={encodeURI(modalCert.imageUrl)}
+                alt={`${modalCert.title} full certificate`}
+                className="w-full h-auto max-h-[68vh] object-contain mx-auto block"
+              />
+            </div>
+
+            <div className="px-5 py-4 border-t border-[#D8D2C7] dark:border-[#2E2D28] flex flex-wrap items-center justify-between gap-4 text-xs">
+              <div className="space-y-1 text-[#5E5A52] dark:text-[#B2ADA3]">
+                {modalCert.details && <p>{modalCert.details}</p>}
+                {modalCert.credentialId && (
+                  <p className="font-mono break-all">{modalCert.credentialId}</p>
+                )}
+              </div>
+
+              <div className="flex items-center gap-5 font-mono uppercase tracking-wider">
+                <a
+                  href={encodeURI(modalCert.imageUrl)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-[#191916] dark:text-[#F5F3EE] hover:text-[#806747] dark:hover:text-[#C4A47C] underline underline-offset-4"
+                >
+                  <span>Open File</span>
+                  <ArrowUpRight size={13} aria-hidden="true" />
+                </a>
+                {modalCert.verifyUrl && (
+                  <a
+                    href={modalCert.verifyUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-[#806747] dark:text-[#C4A47C] hover:underline underline-offset-4"
+                  >
+                    <span>Verify</span>
+                    <ArrowUpRight size={13} aria-hidden="true" />
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 };

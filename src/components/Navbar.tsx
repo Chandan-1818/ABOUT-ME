@@ -1,137 +1,194 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { Menu, X, Download, Sun, Moon } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
-import { Sun, Moon, Menu, X, Terminal } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+
+const NAV_ITEMS = [
+  { id: 'home', label: 'Home' },
+  { id: 'about', label: 'About' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'education', label: 'Education' },
+  { id: 'certifications', label: 'Certifications' },
+  { id: 'contact', label: 'Contact' },
+] as const;
 
 export const Navbar: React.FC = () => {
   const { theme, toggleTheme } = useTheme();
-  const [isOpen, setIsOpen] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [isScrolled, setIsScrolled] = useState(false);
-
-  const navLinks = [
-    { name: 'About', href: '#about' },
-    { name: 'Skills', href: '#skills' },
-    { name: 'Education', href: '#education' },
-    { name: 'Projects', href: '#projects' },
-    { name: 'Certifications', href: '#certifications' },
-    { name: 'Contact', href: '#contact' },
-  ];
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>('home');
 
   useEffect(() => {
-    const handleScroll = () => {
-      // Calculate scroll progress
-      const totalScroll = document.documentElement.scrollHeight - window.innerHeight;
-      if (totalScroll > 0) {
-        setScrollProgress((window.scrollY / totalScroll) * 100);
+    const sections = NAV_ITEMS.map((item) => document.getElementById(item.id)).filter(
+      (el): el is HTMLElement => el !== null
+    );
+
+    if (sections.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible.length > 0) {
+          setActiveSection(visible[0].target.id);
+        }
+      },
+      {
+        rootMargin: '-25% 0px -55% 0px',
+        threshold: [0.1, 0.25, 0.5],
       }
+    );
 
-      // Check if page scrolled
-      setIsScrolled(window.scrollY > 20);
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
   }, []);
 
-  const handleLinkClick = (href: string) => {
-    setIsOpen(false);
-    const element = document.querySelector(href);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const handleNavClick = (event: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+    event.preventDefault();
+    setMobileOpen(false);
+    setActiveSection(id);
+    const target = document.getElementById(id);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
   return (
-    <nav className={`fixed top-0 left-0 w-full z-40 transition-all duration-300 ${isScrolled ? 'glass-nav py-3 shadow-lg shadow-slate-100/5 dark:shadow-none' : 'bg-transparent py-5'}`}>
-      {/* Scroll Progress Indicator */}
-      <div className="absolute bottom-0 left-0 w-full h-[2px] bg-slate-100 dark:bg-slate-900">
-        <div 
-          className="h-full bg-gradient-to-r from-brand-blue via-brand-cyan to-brand-blue bg-[length:200%_auto] animate-pulse" 
-          style={{ width: `${scrollProgress}%` }}
-        />
-      </div>
+    <header className="sticky top-0 z-40 border-b border-[#D8D2C7] dark:border-[#2E2D28] bg-[#F5F3EE]/95 dark:bg-[#191916]/95 backdrop-blur-sm">
+      <nav
+        aria-label="Primary navigation"
+        className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4"
+      >
+        <a
+          href="#home"
+          onClick={(e) => handleNavClick(e, 'home')}
+          className="font-editorial text-xl font-medium tracking-tight text-[#191916] dark:text-[#F5F3EE] hover:text-[#806747] dark:hover:text-[#C4A47C] transition-colors shrink-0"
+        >
+          Chandan S
+        </a>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-12">
-          {/* Logo */}
-          <div className="flex-shrink-0 cursor-pointer" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-            <div className="flex items-center gap-2 font-display font-bold text-xl md:text-2xl text-slate-900 dark:text-white group">
-              <span className="p-1.5 bg-brand-blue/10 dark:bg-brand-blue/20 rounded-lg text-brand-blue dark:text-brand-cyan group-hover:scale-110 transition-transform duration-300">
-                <Terminal size={20} />
-              </span>
-              <span>
-                Chandan<span className="text-brand-blue dark:text-brand-cyan">.S</span>
-              </span>
-            </div>
-          </div>
-
-          {/* Desktop Nav Items */}
-          <div className="hidden md:flex items-center space-x-6 lg:space-x-8">
-            {navLinks.map((link) => (
-              <button
-                key={link.name}
-                onClick={() => handleLinkClick(link.href)}
-                className="text-sm font-medium text-slate-600 hover:text-brand-blue dark:text-slate-300 dark:hover:text-brand-cyan transition-colors cursor-pointer"
+        {/* Desktop links */}
+        <div className="hidden lg:flex items-center gap-7">
+          {NAV_ITEMS.map((item) => {
+            const isActive = activeSection === item.id;
+            return (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                onClick={(e) => handleNavClick(e, item.id)}
+                aria-current={isActive ? 'location' : undefined}
+                className={`relative py-1 text-sm transition-colors ${
+                  isActive
+                    ? 'text-[#191916] dark:text-[#F5F3EE] font-medium'
+                    : 'text-[#5E5A52] dark:text-[#B2ADA3] hover:text-[#191916] dark:hover:text-[#F5F3EE]'
+                }`}
               >
-                {link.name}
-              </button>
-            ))}
+                {item.label}
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-0 right-0 -bottom-[21px] h-[2px] bg-[#806747] dark:bg-[#C4A47C]"
+                  />
+                )}
+              </a>
+            );
+          })}
+        </div>
 
-            {/* Light/Dark Toggle */}
-            <button
-              onClick={toggleTheme}
-              className="p-2 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200/50 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:scale-105 hover:bg-slate-200 dark:hover:bg-slate-800 transition-all cursor-pointer"
-              aria-label="Toggle Theme"
-            >
-              {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-            </button>
-          </div>
+        {/* Right utilities */}
+        <div className="flex items-center gap-3 shrink-0">
+          <a
+            href="/resume.pdf"
+            download="Chandan_S_Resume.pdf"
+            className="hidden sm:inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-mono uppercase tracking-wider border border-[#191916] dark:border-[#F5F3EE] text-[#191916] dark:text-[#F5F3EE] hover:bg-[#191916] hover:text-[#F5F3EE] dark:hover:bg-[#F5F3EE] dark:hover:text-[#191916] transition-colors"
+          >
+            <Download size={13} aria-hidden="true" />
+            <span>Resume</span>
+          </a>
 
-          {/* Mobile menu button and theme toggle */}
-          <div className="md:hidden flex items-center gap-3">
-            <button
-              onClick={toggleTheme}
-              className="p-2 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200/50 dark:border-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer"
-              aria-label="Toggle Theme"
-            >
-              {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-            </button>
-            <button
-              onClick={() => setIsOpen(!isOpen)}
-              className="p-2 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200/50 dark:border-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer"
-              aria-label="Toggle Menu"
-            >
-              {isOpen ? <X size={20} /> : <Menu size={20} />}
-            </button>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+            className="p-2 text-[#5E5A52] dark:text-[#B2ADA3] hover:text-[#191916] dark:hover:text-[#F5F3EE] transition-colors cursor-pointer"
+          >
+            {theme === 'dark' ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-nav-drawer"
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            className="lg:hidden p-2 text-[#191916] dark:text-[#F5F3EE] hover:text-[#806747] dark:hover:text-[#C4A47C] transition-colors cursor-pointer"
+          >
+            {mobileOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+          </button>
+        </div>
+      </nav>
+
+      {/* Mobile navigation panel */}
+      {mobileOpen && (
+        <div
+          id="mobile-nav-drawer"
+          className="lg:hidden border-t border-[#D8D2C7] dark:border-[#2E2D28] bg-[#F5F3EE] dark:bg-[#191916]"
+        >
+          <div className="max-w-6xl mx-auto px-5 py-4 flex flex-col divide-y divide-[#D8D2C7]/60 dark:divide-[#2E2D28]">
+            {NAV_ITEMS.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  onClick={(e) => handleNavClick(e, item.id)}
+                  aria-current={isActive ? 'location' : undefined}
+                  className={`py-3 text-sm flex items-center justify-between transition-colors ${
+                    isActive
+                      ? 'text-[#806747] dark:text-[#C4A47C] font-medium'
+                      : 'text-[#191916] dark:text-[#F5F3EE]'
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  {isActive && (
+                    <span className="font-mono text-[11px] uppercase tracking-wider text-[#806747] dark:text-[#C4A47C]">
+                      Current
+                    </span>
+                  )}
+                </a>
+              );
+            })}
+            <div className="pt-4 pb-1 flex items-center gap-4">
+              <a
+                href="/resume.pdf"
+                download="Chandan_S_Resume.pdf"
+                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-mono uppercase tracking-wider bg-[#191916] text-[#F5F3EE] dark:bg-[#F5F3EE] dark:text-[#191916]"
+              >
+                <Download size={13} aria-hidden="true" />
+                <span>Download Resume</span>
+              </a>
+              <a
+                href="/resume.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs font-mono uppercase tracking-wider text-[#806747] dark:text-[#C4A47C] underline underline-offset-4"
+              >
+                Open PDF
+              </a>
+            </div>
           </div>
         </div>
-      </div>
-
-      {/* Mobile Menu */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.3 }}
-            className="md:hidden glass-nav border-t border-slate-200/50 dark:border-slate-850/50 overflow-hidden"
-          >
-            <div className="px-4 pt-2 pb-6 space-y-2">
-              {navLinks.map((link) => (
-                <button
-                  key={link.name}
-                  onClick={() => handleLinkClick(link.href)}
-                  className="block w-full text-left px-3 py-2.5 rounded-xl text-base font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-brand-blue dark:hover:text-brand-cyan transition-all cursor-pointer"
-                >
-                  {link.name}
-                </button>
-              ))}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </nav>
+      )}
+    </header>
   );
 };

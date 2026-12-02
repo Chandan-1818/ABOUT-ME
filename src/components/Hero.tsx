@@ -1,144 +1,134 @@
-import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { ArrowRight, Download, Mail, ChevronDown } from 'lucide-react';
-
-const WORDS = ['Full Stack Developer', 'Cloud Enthusiast', 'AI Learner', 'Problem Solver'];
+import React from 'react';
+import { ArrowDownRight, ArrowUpRight, Download } from 'lucide-react';
 
 export const Hero: React.FC = () => {
-  const [index, setIndex] = useState(0);
-  const [subIndex, setSubIndex] = useState(0);
-  const [reverse, setReverse] = useState(false);
-  const [blink, setBlink] = useState(true);
-
-  // Typing effect logic — all transitions happen inside a setTimeout to avoid
-  // synchronous setState calls within an effect body
-  useEffect(() => {
-    let timeout: ReturnType<typeof setTimeout>;
-
-    if (subIndex === WORDS[index].length + 1 && !reverse) {
-      // Pause at end of word, then start erasing
-      timeout = setTimeout(() => setReverse(true), 2000);
-    } else if (subIndex === 0 && reverse) {
-      // Move to next word — deferred so setState is never called synchronously
-      timeout = setTimeout(() => {
-        setReverse(false);
-        setIndex((prev) => (prev + 1) % WORDS.length);
-      }, 0);
-    } else {
-      timeout = setTimeout(() => {
-        setSubIndex((prev) => prev + (reverse ? -1 : 1));
-      }, reverse ? 75 : 150);
-    }
-
-    return () => clearTimeout(timeout);
-  }, [subIndex, reverse, index]);
-
-  // Cursor blinker effect
-  useEffect(() => {
-    const timeout = setTimeout(() => setBlink((prev) => !prev), 500);
-    return () => clearTimeout(timeout);
-  }, [blink]);
-
-  const scrollToSection = (id: string) => {
-    const element = document.querySelector(id);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
-  const handleDownloadResume = () => {
-    const link = document.createElement('a');
-    link.href = '/resume.pdf';
-    link.download = 'Chandan_S_Resume.pdf';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+  const handleProjectsClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center pt-24 pb-16 overflow-hidden mesh-gradient">
-      {/* Dynamic background shapes */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-brand-blue/5 rounded-full blur-[120px] dark:bg-brand-blue/10 pointer-events-none" />
-      <div className="absolute top-1/2 left-1/3 -translate-x-1/2 -translate-y-1/2 w-[350px] h-[350px] bg-brand-cyan/5 rounded-full blur-[90px] dark:bg-brand-cyan/10 pointer-events-none" />
+    <section
+      id="home"
+      className="bg-[#F5F3EE] dark:bg-[#191916] text-[#191916] dark:text-[#F5F3EE] pt-16 pb-20 sm:pt-24 sm:pb-28 border-b border-[#D8D2C7] dark:border-[#2E2D28]"
+    >
+      <div className="max-w-6xl mx-auto px-5 sm:px-8">
+        {/* Top editorial baseline */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-6 border-b border-[#D8D2C7] dark:border-[#2E2D28] font-mono text-xs uppercase tracking-widest text-[#77736B] dark:text-[#B2ADA3]">
+          <span>Bengaluru, India</span>
+          <span>MCA Candidate · Class of 2027</span>
+        </div>
 
-      {/* Grid overlay for modern developer style */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#e2e8f0_1px,transparent_1px),linear-gradient(to_bottom,#e2e8f0_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)] opacity-30 dark:bg-[linear-gradient(to_right,#1e293b_1px,transparent_1px),linear-gradient(to_bottom,#1e293b_1px,transparent_1px)] dark:opacity-20 pointer-events-none" />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 pt-12 sm:pt-16 items-end">
+          {/* Primary editorial headline */}
+          <div className="lg:col-span-8">
+            <p className="font-mono text-xs uppercase tracking-widest text-[#806747] dark:text-[#C4A47C] mb-5">
+              Software Development Portfolio
+            </p>
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-        >
-          {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-blue/10 text-brand-blue border border-brand-blue/20 dark:bg-brand-cyan/10 dark:text-brand-cyan dark:border-brand-cyan/20 text-xs font-semibold mb-6">
-            <span className="w-2 h-2 rounded-full bg-brand-blue dark:bg-brand-cyan animate-pulse" />
-            Open to opportunities & collaborations
+            <h1 className="font-editorial text-5xl sm:text-6xl lg:text-7xl font-medium tracking-tight leading-[1.03] text-[#191916] dark:text-[#F5F3EE]">
+              Chandan S
+            </h1>
+
+            <p className="mt-5 font-editorial text-2xl sm:text-3xl text-[#191916] dark:text-[#F5F3EE] leading-snug">
+              Aspiring Java Backend Developer
+              <span className="block sm:inline text-[#77736B] dark:text-[#B2ADA3]">
+                <span className="hidden sm:inline"> — </span>MCA Student at PES University
+              </span>
+            </p>
+
+            <p className="mt-6 max-w-2xl text-base sm:text-lg text-[#5E5A52] dark:text-[#B2ADA3] leading-relaxed">
+              Building practical software solutions with Java, backend technologies, and modern web
+              development tools.
+            </p>
+
+            {/* Primary & secondary actions */}
+            <div className="mt-10 flex flex-wrap items-center gap-4">
+              <a
+                href="#projects"
+                onClick={handleProjectsClick}
+                className="inline-flex items-center gap-2.5 px-6 py-3 text-sm font-medium bg-[#191916] text-[#F5F3EE] dark:bg-[#F5F3EE] dark:text-[#191916] hover:bg-[#806747] dark:hover:bg-[#C4A47C] transition-colors"
+              >
+                <span>View Projects</span>
+                <ArrowDownRight size={16} aria-hidden="true" />
+              </a>
+
+              <a
+                href="/resume.pdf"
+                download="Chandan_S_Resume.pdf"
+                className="inline-flex items-center gap-2.5 px-6 py-3 text-sm font-medium border border-[#191916] dark:border-[#F5F3EE] text-[#191916] dark:text-[#F5F3EE] hover:bg-[#EAE6DD] dark:hover:bg-[#24231E] transition-colors"
+              >
+                <Download size={15} aria-hidden="true" />
+                <span>Download Resume</span>
+              </a>
+
+              <a
+                href="/resume.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-2 py-2 text-sm text-[#5E5A52] dark:text-[#B2ADA3] hover:text-[#806747] dark:hover:text-[#C4A47C] underline underline-offset-4 transition-colors"
+              >
+                <span>View PDF</span>
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </a>
+            </div>
           </div>
 
-          {/* Name */}
-          <h1 className="text-5xl sm:text-6xl md:text-7xl font-extrabold tracking-tight font-display text-slate-900 dark:text-white mb-4">
-            Hi, I'm <span className="bg-gradient-to-r from-brand-blue via-[#3b82f6] to-brand-cyan bg-clip-text text-transparent drop-shadow-sm">Chandan S</span>
-          </h1>
-
-          {/* Animated Typing Role */}
-          <h2 className="text-xl sm:text-2xl md:text-3xl font-bold font-display text-slate-700 dark:text-slate-200 mb-6 min-h-[40px]">
-            <span>MCA Student | </span>
-            <span className="text-brand-blue dark:text-brand-cyan">
-              {`${WORDS[index].substring(0, subIndex)}`}
-            </span>
-            <span className={`inline-block w-[2px] h-[22px] md:h-[28px] ml-1 bg-brand-blue dark:bg-brand-cyan ${blink ? 'opacity-100' : 'opacity-0'}`} />
-          </h2>
-
-          {/* Intro Text */}
-          <p className="max-w-2xl mx-auto text-base sm:text-lg text-slate-600 dark:text-slate-400 leading-relaxed mb-10">
-            Passionate MCA student with a strong foundation in software development, cloud computing, and AI-powered applications. I enjoy building scalable solutions, learning emerging technologies, and solving real-world problems through code.
-          </p>
-
-          {/* CTA Buttons */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-md mx-auto">
-            <button
-              onClick={() => scrollToSection('#projects')}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-brand-blue hover:bg-brand-blue/90 text-white font-medium rounded-xl hover:shadow-lg hover:shadow-brand-blue/30 dark:hover:shadow-brand-blue/10 hover:scale-[1.02] active:scale-95 transition-all duration-300 cursor-pointer"
-            >
-              View Projects
-              <ArrowRight size={18} />
-            </button>
-            
-            <button
-              onClick={handleDownloadResume}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-white border border-slate-200 hover:border-slate-300 dark:bg-slate-900 dark:border-slate-800 dark:hover:border-slate-750 text-slate-700 dark:text-slate-200 font-medium rounded-xl hover:shadow-md hover:scale-[1.02] active:scale-95 transition-all duration-300 cursor-pointer"
-            >
-              Download Resume
-              <Download size={18} />
-            </button>
-            
-            <button
-              onClick={() => scrollToSection('#contact')}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-transparent border border-brand-blue/30 text-brand-blue dark:border-brand-cyan/35 dark:text-brand-cyan font-medium rounded-xl hover:bg-brand-blue/5 dark:hover:bg-brand-cyan/5 hover:scale-[1.02] active:scale-95 transition-all duration-300 cursor-pointer"
-            >
-              Contact Me
-              <Mail size={18} />
-            </button>
+          {/* Right editorial profile index */}
+          <div className="lg:col-span-4 lg:border-l lg:border-[#D8D2C7] dark:lg:border-[#2E2D28] lg:pl-8">
+            <dl className="divide-y divide-[#D8D2C7] dark:divide-[#2E2D28] border-t border-b border-[#D8D2C7] dark:border-[#2E2D28] text-sm">
+              <div className="py-3.5 flex justify-between gap-4">
+                <dt className="font-mono text-xs uppercase tracking-wider text-[#77736B] dark:text-[#B2ADA3]">
+                  Role Target
+                </dt>
+                <dd className="text-right font-medium text-[#191916] dark:text-[#F5F3EE]">
+                  Software Development Intern
+                </dd>
+              </div>
+              <div className="py-3.5 flex justify-between gap-4">
+                <dt className="font-mono text-xs uppercase tracking-wider text-[#77736B] dark:text-[#B2ADA3]">
+                  Education
+                </dt>
+                <dd className="text-right font-medium text-[#191916] dark:text-[#F5F3EE]">
+                  MCA, PES University
+                </dd>
+              </div>
+              <div className="py-3.5 flex justify-between gap-4">
+                <dt className="font-mono text-xs uppercase tracking-wider text-[#77736B] dark:text-[#B2ADA3]">
+                  Core Stack
+                </dt>
+                <dd className="text-right font-medium text-[#191916] dark:text-[#F5F3EE]">
+                  Java · REST APIs · SQL
+                </dd>
+              </div>
+              <div className="py-3.5 flex items-center justify-between gap-4">
+                <dt className="font-mono text-xs uppercase tracking-wider text-[#77736B] dark:text-[#B2ADA3]">
+                  Profiles
+                </dt>
+                <dd className="flex items-center gap-4 font-medium">
+                  <a
+                    href="https://github.com/Chandan-1818"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-[#191916] dark:text-[#F5F3EE] hover:text-[#806747] dark:hover:text-[#C4A47C] underline underline-offset-4 transition-colors"
+                  >
+                    <span>GitHub</span>
+                    <ArrowUpRight size={13} aria-hidden="true" />
+                  </a>
+                  <a
+                    href="https://linkedin.com/in/chandans269"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-[#191916] dark:text-[#F5F3EE] hover:text-[#806747] dark:hover:text-[#C4A47C] underline underline-offset-4 transition-colors"
+                  >
+                    <span>LinkedIn</span>
+                    <ArrowUpRight size={13} aria-hidden="true" />
+                  </a>
+                </dd>
+              </div>
+            </dl>
           </div>
-        </motion.div>
-
-        {/* Scroll Indicator */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.2, duration: 0.8 }}
-          className="absolute bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 cursor-pointer opacity-70 hover:opacity-100 transition-opacity"
-          onClick={() => scrollToSection('#about')}
-        >
-          <span className="text-xs uppercase tracking-widest font-mono text-slate-400 dark:text-slate-500">Scroll Down</span>
-          <motion.div
-            animate={{ y: [0, 8, 0] }}
-            transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
-          >
-            <ChevronDown size={18} className="text-slate-400 dark:text-slate-500" />
-          </motion.div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

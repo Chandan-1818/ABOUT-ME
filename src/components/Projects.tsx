@@ -1,238 +1,288 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ExternalLink, Search } from 'lucide-react';
-import { FaGithub } from 'react-icons/fa';
+import React from 'react';
+import { ArrowUpRight } from 'lucide-react';
 
-interface Project {
+interface WorkflowStep {
+  step: string;
   title: string;
-  github: string;
-  description: string;
-  technologies: string[];
-  category: 'ai' | 'systems' | 'web';
-  categoryLabel: string;
-  image?: string;
+  detail: string;
 }
 
+const PRIMARY_WORKFLOW: WorkflowStep[] = [
+  {
+    step: '01',
+    title: 'Git Revision Comparison',
+    detail:
+      'Extracts commit history and file diffs between two Git revisions using JGit to locate modified Java sources.',
+  },
+  {
+    step: '02',
+    title: 'AST & Method-Level Analysis',
+    detail:
+      'Parses Java code with JavaParser to detect changed methods (including signature edits), ignore comment-only changes, and flag non-method edits such as fields, imports, and constructors.',
+  },
+  {
+    step: '03',
+    title: 'Reverse Call-Graph Traversal',
+    detail:
+      'Constructs a name-based method dependency graph and traverses callers in reverse using depth-limited BFS to find directly and transitively impacted methods.',
+  },
+  {
+    step: '04',
+    title: 'Regression Test Selection & Execution',
+    detail:
+      'Maps impacted methods to test cases, warns when changed methods have no covering tests, and supports selective execution through Maven and JUnit 5.',
+  },
+];
+
 export const Projects: React.FC = () => {
-  const [selectedFilter, setSelectedFilter] = useState<string>('all');
-  const [searchQuery, setSearchQuery] = useState<string>('');
-
-  const projectsData: Project[] = [
-    {
-      title: 'Food Nutrients Meal Planner',
-      github: 'https://github.com/Chandan-1818/FOOD-NUTRIENTS-MEAL-PLANNER',
-      description: 'An AI-powered nutrition recommendation system that analyzes dietary requirements and generates personalized meal plans.',
-      technologies: ['Python', 'Flask', 'Gemini API', 'HTML', 'CSS'],
-      category: 'web',
-      categoryLabel: 'AI & Web Development',
-      image: '/food_meal_planner.png',
-    },
-    {
-      title: 'CPU Scheduler Simulator',
-      github: 'https://github.com/Chandan-1818/CPU-SCHEDULAR',
-      description: 'Implementation and visualization of CPU scheduling algorithms (e.g. FCFS, SJF, Round Robin) with performance analysis and comparisons.',
-      technologies: ['Java', 'Data Structures', 'Algorithms'],
-      category: 'systems',
-      categoryLabel: 'Systems & Algorithms',
-      image: '/cpu_scheduler.png',
-    },
-    {
-      title: 'Chess LLM',
-      github: 'https://github.com/Chandan-1818/CHESS-LLM',
-      description: 'An AI-powered chess assistant that leverages Large Language Models for move analysis, strategy recommendations, and learning support.',
-      technologies: ['Python', 'AI', 'LLMs'],
-      category: 'ai',
-      categoryLabel: 'AI & Machine Learning',
-      image: '/chess_llm.png',
-    },
-    {
-      title: 'Cricket Score Tracker',
-      github: 'https://github.com/Chandan-1818/cricket-score-tracker',
-      description: 'A production-ready full-stack MERN application to create, track, score, and persist cricket matches in real-time with glassmorphic UI.',
-      technologies: ['React', 'Node.js', 'Express', 'MongoDB', 'Mongoose'],
-      category: 'web',
-      categoryLabel: 'Full Stack Web',
-      image: '/cricket-score-tracker.jpeg',
-    },
-  ];
-
-  const filterOptions = [
-    { id: 'all', label: 'All Projects' },
-    { id: 'ai', label: 'AI & LLMs' },
-    { id: 'systems', label: 'Systems & Algorithms' },
-    { id: 'web', label: 'Web Applications' },
-  ];
-
-  const filteredProjects = projectsData.filter((project) => {
-    // Filter matching
-    const matchesFilter = selectedFilter === 'all' || project.category === selectedFilter;
-    // Search query matching
-    const matchesSearch = project.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          project.technologies.some(t => t.toLowerCase().includes(searchQuery.toLowerCase())) ||
-                          project.description.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesFilter && matchesSearch;
-  });
-
   return (
-    <section id="projects" className="py-24 bg-slate-50 dark:bg-[#060a12] relative overflow-hidden">
-      {/* Background decorations */}
-      <div className="absolute top-10 left-10 w-96 h-96 bg-brand-blue/5 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-10 right-10 w-96 h-96 bg-brand-cyan/5 rounded-full blur-[120px] pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <motion.h2 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="text-base font-semibold tracking-wider text-brand-blue dark:text-brand-cyan uppercase font-mono"
-          >
-            My Work
-          </motion.h2>
-          <motion.h3 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="mt-2 text-3xl sm:text-4xl font-bold font-display text-slate-900 dark:text-white"
-          >
-            Featured Projects
-          </motion.h3>
+    <section
+      id="projects"
+      className="bg-[#F5F3EE] dark:bg-[#191916] text-[#191916] dark:text-[#F5F3EE] py-20 sm:py-28 border-b border-[#D8D2C7] dark:border-[#2E2D28]"
+    >
+      <div className="max-w-6xl mx-auto px-5 sm:px-8">
+        {/* Section header */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-10 border-b border-[#D8D2C7] dark:border-[#2E2D28]">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-widest text-[#806747] dark:text-[#C4A47C]">
+              02 / Selected Work
+            </p>
+            <h2 className="mt-3 font-editorial text-3xl sm:text-4xl font-medium tracking-tight">
+              Featured Projects
+            </h2>
+          </div>
+          <p className="text-sm text-[#5E5A52] dark:text-[#B2ADA3] max-w-md">
+            Focused on backend logic, static source-code analysis, REST API structure, and
+            database-driven applications.
+          </p>
         </div>
 
-        {/* Filters and Search Bar */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
-          {/* Tabs */}
-          <div className="flex flex-wrap gap-2">
-            {filterOptions.map((opt) => (
-              <button
-                key={opt.id}
-                onClick={() => setSelectedFilter(opt.id)}
-                className={`px-4 py-2 rounded-xl text-sm font-medium transition-all cursor-pointer ${
-                  selectedFilter === opt.id
-                    ? 'bg-brand-blue text-white shadow-md shadow-brand-blue/20 dark:shadow-none'
-                    : 'bg-white border border-slate-200 text-slate-650 hover:bg-slate-100 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800'
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Search bar */}
-          <div className="relative max-w-xs w-full">
-            <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
-              <Search size={16} />
+        {/* Project 01 — Primary Featured Case Study */}
+        <article className="py-14 sm:py-20 border-b border-[#D8D2C7] dark:border-[#2E2D28]">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
+            <div className="flex items-center gap-4">
+              <span className="font-editorial text-3xl sm:text-4xl text-[#806747] dark:text-[#C4A47C]">
+                01
+              </span>
+              <span className="font-mono text-xs uppercase tracking-widest text-[#77736B] dark:text-[#B2ADA3]">
+                Primary Featured Project · Academic Work
+              </span>
+            </div>
+            <span className="font-mono text-xs text-[#5E5A52] dark:text-[#B2ADA3]">
+              Java 17 · JGit · JavaParser · Maven · JUnit 5
             </span>
-            <input
-              type="text"
-              placeholder="Search technologies or titles..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 bg-white border border-slate-200 dark:bg-slate-900 dark:border-slate-800 rounded-xl text-sm focus:outline-none focus:border-brand-blue focus:ring-1 focus:ring-brand-blue dark:focus:border-brand-cyan dark:focus:ring-brand-cyan transition-all text-slate-700 dark:text-slate-200"
-            />
           </div>
-        </div>
 
-        {/* Project Grid */}
-        <motion.div 
-          layout
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
-        >
-          <AnimatePresence mode="popLayout">
-            {filteredProjects.map((project) => (
-              <motion.div
-                layout
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.3 }}
-                key={project.title}
-                className="flex flex-col justify-between rounded-2xl glass-card border-slate-200/50 dark:border-slate-800/40 relative group overflow-hidden h-full"
-              >
-                {/* Project Image */}
-                {project.image && (
-                  <div className="relative h-48 overflow-hidden bg-slate-100 dark:bg-slate-900">
-                    <img
-                      src={project.image}
-                      alt={project.title}
-                      loading="lazy"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                  </div>
-                )}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            {/* Left column: Summary & Links */}
+            <div className="lg:col-span-5 space-y-6">
+              <h3 className="font-editorial text-2xl sm:text-4xl font-medium leading-tight tracking-tight text-[#191916] dark:text-[#F5F3EE]">
+                Change-Sensitive Regression Test Selection Using Code Impact Analysis
+              </h3>
 
-                <div className={`p-6 flex-1 flex flex-col ${!project.image ? 'pt-6' : ''}`}>
-                  {/* Category Tag */}
-                  <span className="inline-block px-2.5 py-1 rounded-lg text-xs font-semibold uppercase tracking-wider text-brand-blue bg-brand-blue/10 dark:text-brand-cyan dark:bg-brand-cyan/10 mb-4">
-                    {project.categoryLabel}
-                  </span>
+              <p className="text-base text-[#5E5A52] dark:text-[#B2ADA3] leading-relaxed">
+                A Java command-line tool that analyzes source-code changes between Git revisions and
+                identifies potentially affected regression tests using static code impact analysis.
+              </p>
 
-                  {/* Title */}
-                  <h4 className="text-xl font-bold font-display text-slate-900 dark:text-white group-hover:text-brand-blue dark:group-hover:text-brand-cyan transition-colors">
-                    {project.title}
-                  </h4>
+              <div className="border-l-2 border-[#806747] dark:border-[#C4A47C] pl-4 space-y-2 text-sm text-[#5E5A52] dark:text-[#B2ADA3]">
+                <p className="font-medium text-[#191916] dark:text-[#F5F3EE]">
+                  Conservative Impact Handling
+                </p>
+                <p>
+                  Overloaded methods are compared together so changes are not hidden—prioritizing
+                  selection safety over aggressive pruning. It also supports comparing full vs.
+                  selected suite runs through Maven and includes a fault-injection runner to verify
+                  selection safety.
+                </p>
+              </div>
 
-                  {/* Description */}
-                  <p className="text-sm text-slate-600 dark:text-slate-455 mt-3 leading-relaxed">
-                    {project.description}
-                  </p>
-                </div>
+              <div className="pt-2">
+                <a
+                  href="https://github.com/Chandan-1818/code-change-check"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium bg-[#191916] text-[#F5F3EE] dark:bg-[#F5F3EE] dark:text-[#191916] hover:bg-[#806747] dark:hover:bg-[#C4A47C] transition-colors"
+                >
+                  <span>View Repository on GitHub</span>
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                </a>
+              </div>
+            </div>
 
-                {/* Footer part: Tech stack and Links */}
-                <div className="p-6 pt-0 flex-1 flex flex-col justify-end">
-                  {/* Technology pills */}
-                  <div className="flex flex-wrap gap-1.5 mb-6">
-                    {project.technologies.map((tech) => (
-                      <span 
-                        key={tech} 
-                        className="px-2 py-0.5 text-xs font-medium font-mono text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/80 rounded"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
+            {/* Right column: Technical Workflow Breakdown */}
+            <div className="lg:col-span-7 lg:border-l lg:border-[#D8D2C7] dark:lg:border-[#2E2D28] lg:pl-10">
+              <p className="font-mono text-xs uppercase tracking-widest text-[#77736B] dark:text-[#B2ADA3] mb-6">
+                Technical Workflow &amp; Architecture
+              </p>
 
-                  {/* Action buttons */}
-                  <div className="flex items-center gap-4 pt-4 border-t border-slate-200/40 dark:border-slate-800/40">
-                    <a
-                      href={project.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-brand-blue dark:hover:text-brand-cyan transition-colors cursor-pointer"
-                    >
-                      <FaGithub size={16} />
-                      Code
-                    </a>
-                    <a
-                      href={project.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-brand-blue dark:hover:text-brand-cyan transition-colors cursor-pointer ml-auto"
-                    >
-                      <ExternalLink size={16} />
-                      Explore
-                    </a>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </motion.div>
+              <ol className="divide-y divide-[#D8D2C7] dark:divide-[#2E2D28] border-t border-b border-[#D8D2C7] dark:border-[#2E2D28]">
+                {PRIMARY_WORKFLOW.map((item) => (
+                  <li key={item.step} className="py-5 grid grid-cols-12 gap-4 items-baseline">
+                    <span className="col-span-2 sm:col-span-1 font-mono text-xs text-[#806747] dark:text-[#C4A47C]">
+                      {item.step}
+                    </span>
+                    <div className="col-span-10 sm:col-span-11">
+                      <h4 className="text-base font-medium text-[#191916] dark:text-[#F5F3EE]">
+                        {item.title}
+                      </h4>
+                      <p className="mt-1.5 text-sm text-[#5E5A52] dark:text-[#B2ADA3] leading-relaxed">
+                        {item.detail}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </article>
 
-        {/* Empty state search */}
-        {filteredProjects.length === 0 && (
-          <motion.div 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="text-center py-16 text-slate-400 dark:text-slate-500"
-          >
-            No projects found matching your criteria. Try another filter or search term!
-          </motion.div>
-        )}
+        {/* Project 02 — Alternating Layout (Implementation Left, Overview Right on Desktop) */}
+        <article className="py-14 sm:py-16 border-b border-[#D8D2C7] dark:border-[#2E2D28]">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
+            <div className="flex items-center gap-4">
+              <span className="font-editorial text-2xl sm:text-3xl text-[#806747] dark:text-[#C4A47C]">
+                02
+              </span>
+              <span className="font-mono text-xs uppercase tracking-widest text-[#77736B] dark:text-[#B2ADA3]">
+                Full-Stack Web Application
+              </span>
+            </div>
+            <span className="font-mono text-xs text-[#5E5A52] dark:text-[#B2ADA3]">
+              React · Node.js · Express.js · MongoDB
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            {/* Contributions on left for desktop alternating rhythm */}
+            <div className="lg:col-span-7 order-2 lg:order-1 lg:pr-10 lg:border-r lg:border-[#D8D2C7] dark:lg:border-[#2E2D28]">
+              <p className="font-mono text-xs uppercase tracking-widest text-[#77736B] dark:text-[#B2ADA3] mb-4">
+                Implemented Functionality
+              </p>
+              <ul className="divide-y divide-[#D8D2C7] dark:divide-[#2E2D28] border-t border-b border-[#D8D2C7] dark:border-[#2E2D28] text-sm text-[#5E5A52] dark:text-[#B2ADA3]">
+                <li className="py-3.5">
+                  <span className="font-medium text-[#191916] dark:text-[#F5F3EE]">
+                    Match Scoring &amp; Statistics:
+                  </span>{' '}
+                  Tracks ball-by-ball match scoring alongside batting and bowling statistics across
+                  innings.
+                </li>
+                <li className="py-3.5">
+                  <span className="font-medium text-[#191916] dark:text-[#F5F3EE]">
+                    Second-Innings Target &amp; Results:
+                  </span>{' '}
+                  Automatically computes second-innings target scores and final match outcomes.
+                </li>
+                <li className="py-3.5">
+                  <span className="font-medium text-[#191916] dark:text-[#F5F3EE]">
+                    REST API &amp; Validation:
+                  </span>{' '}
+                  CRUD REST APIs in Express.js with request payload validation and centralized error
+                  handling.
+                </li>
+                <li className="py-3.5">
+                  <span className="font-medium text-[#191916] dark:text-[#F5F3EE]">
+                    Data Modeling &amp; History:
+                  </span>{' '}
+                  Persists match history in MongoDB using nested Mongoose schemas for matches,
+                  innings, and player stats.
+                </li>
+              </ul>
+            </div>
+
+            {/* Summary on right */}
+            <div className="lg:col-span-5 order-1 lg:order-2 space-y-5">
+              <h3 className="font-editorial text-2xl sm:text-3xl font-medium tracking-tight text-[#191916] dark:text-[#F5F3EE]">
+                Cricket Score Tracker
+              </h3>
+              <p className="text-base text-[#5E5A52] dark:text-[#B2ADA3] leading-relaxed">
+                A web application for managing cricket matches, recording live scoring updates,
+                computing second-innings targets, and maintaining persistent match history and
+                player statistics.
+              </p>
+              <div className="pt-2">
+                <a
+                  href="https://github.com/Chandan-1818/cricket-score-tracker"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-sm font-medium text-[#191916] dark:text-[#F5F3EE] hover:text-[#806747] dark:hover:text-[#C4A47C] underline underline-offset-4 transition-colors"
+                >
+                  <span>github.com/Chandan-1818/cricket-score-tracker</span>
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        {/* Project 03 — Standard Editorial Layout (Overview Left, Implementation Right) */}
+        <article className="pt-14 sm:pt-16">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
+            <div className="flex items-center gap-4">
+              <span className="font-editorial text-2xl sm:text-3xl text-[#806747] dark:text-[#C4A47C]">
+                03
+              </span>
+              <span className="font-mono text-xs uppercase tracking-widest text-[#77736B] dark:text-[#B2ADA3]">
+                Authenticated Task Management
+              </span>
+            </div>
+            <span className="font-mono text-xs text-[#5E5A52] dark:text-[#B2ADA3]">
+              React · Node.js · Express.js · MongoDB · JWT
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            <div className="lg:col-span-5 space-y-5">
+              <h3 className="font-editorial text-2xl sm:text-3xl font-medium tracking-tight text-[#191916] dark:text-[#F5F3EE]">
+                TaskFlow — Multi-User To-Do Application
+              </h3>
+              <p className="text-base text-[#5E5A52] dark:text-[#B2ADA3] leading-relaxed">
+                A multi-user task management application designed to organize individual tasks with
+                account-level data isolation, authentication, and server-side query controls.
+              </p>
+              <div className="pt-2">
+                <a
+                  href="https://github.com/Chandan-1818/to-do"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-sm font-medium text-[#191916] dark:text-[#F5F3EE] hover:text-[#806747] dark:hover:text-[#C4A47C] underline underline-offset-4 transition-colors"
+                >
+                  <span>github.com/Chandan-1818/to-do</span>
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 lg:border-l lg:border-[#D8D2C7] dark:lg:border-[#2E2D28] lg:pl-10">
+              <p className="font-mono text-xs uppercase tracking-widest text-[#77736B] dark:text-[#B2ADA3] mb-4">
+                Implemented Functionality
+              </p>
+              <ul className="divide-y divide-[#D8D2C7] dark:divide-[#2E2D28] border-t border-b border-[#D8D2C7] dark:border-[#2E2D28] text-sm text-[#5E5A52] dark:text-[#B2ADA3]">
+                <li className="py-3.5">
+                  <span className="font-medium text-[#191916] dark:text-[#F5F3EE]">
+                    Authentication &amp; Isolation:
+                  </span>{' '}
+                  JWT authentication, bcrypt password hashing, protected routes, and per-user data
+                  isolation with database queries scoped to the signed-in user.
+                </li>
+                <li className="py-3.5">
+                  <span className="font-medium text-[#191916] dark:text-[#F5F3EE]">
+                    Task Lifecycle &amp; Organization:
+                  </span>{' '}
+                  Task creation, updating, and deletion supporting categories, priorities, due
+                  dates, and dashboard statistics.
+                </li>
+                <li className="py-3.5">
+                  <span className="font-medium text-[#191916] dark:text-[#F5F3EE]">
+                    Server-Side Querying &amp; Validation:
+                  </span>{' '}
+                  REST APIs supporting server-side search, filtering, sorting, pagination, and
+                  request payload validation.
+                </li>
+              </ul>
+            </div>
+          </div>
+        </article>
       </div>
     </section>
   );
