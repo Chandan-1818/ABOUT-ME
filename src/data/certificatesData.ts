@@ -1,4 +1,4 @@
-export type CertificateCategory = 'cloud' | 'ai';
+export type CertificateCategory = 'professional' | 'cloud' | 'ai';
 
 export interface Certificate {
   id: string;
@@ -14,6 +14,18 @@ export interface Certificate {
 }
 
 export const certificatesData: Certificate[] = [
+  {
+    id: 'tcs-ion-career-edge-young-professional',
+    title: 'TCS iON Career Edge – Young Professional',
+    issuer: 'Tata Consultancy Services (TCS iON)',
+    issueDate: 'December 2026',
+    category: 'professional',
+    categoryLabel: 'Career & Professional',
+    details:
+      'Communication, Presentation, Soft Skills, Problem-Solving, IT Foundational Skills & Overview of AI',
+    credentialId: 'Certificate ID: 272697-33109387-1016',
+    imageUrl: '/CERTIFICATES/TCS.jpg',
+  },
   {
     id: 'cloud-application-developer',
     title: 'Cloud Application Developer',

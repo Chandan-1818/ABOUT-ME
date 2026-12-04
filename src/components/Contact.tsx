@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
 import { ArrowUpRight, Check, Copy } from 'lucide-react';
+import { Reveal } from './Reveal';
 
 const EMAIL = 'chandan895121@gmail.com';
 const PHONE_DISPLAY = '+91 89512 19251';
 const PHONE_HREF = 'tel:+918951219251';
+const GITHUB_URL = 'https://github.com/Chandan-1818';
+const LINKEDIN_URL = 'https://www.linkedin.com/in/chandans269/';
 
 export const Contact: React.FC = () => {
   const [copied, setCopied] = useState(false);
@@ -12,135 +15,158 @@ export const Contact: React.FC = () => {
     try {
       await navigator.clipboard.writeText(EMAIL);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      setTimeout(() => setCopied(false), 2200);
     } catch {
       window.location.href = `mailto:${EMAIL}`;
     }
   };
 
   return (
-    <section
-      id="contact"
-      className="bg-[#F5F3EE] dark:bg-[#191916] text-[#191916] dark:text-[#F5F3EE] py-20 sm:py-24"
-    >
-      <div className="max-w-6xl mx-auto px-5 sm:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
-          <div className="lg:col-span-5">
-            <p className="font-mono text-xs uppercase tracking-widest text-[#806747] dark:text-[#C4A47C]">
-              07 / Contact
-            </p>
-            <h2 className="mt-3 font-editorial text-3xl sm:text-4xl font-medium tracking-tight">
-              Get in touch
-            </h2>
-            <p className="mt-4 text-base text-[#5E5A52] dark:text-[#B2ADA3] leading-relaxed">
-              Seeking Java backend and software development internship or fresher opportunities in
-              Bengaluru. Feel free to reach out directly via email or LinkedIn.
-            </p>
+    <section id="contact" className="bg-[#192B38] text-[#F5F8FA] py-20 sm:py-28">
+      <div className="max-w-6xl mx-auto px-6 sm:px-10">
+        <Reveal className="pb-10 sm:pb-12 border-b border-[#2C4254]">
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#8FB9D4] mb-4">
+            06 / Contact
+          </p>
 
-            <div className="mt-8">
-              <a
-                href={`mailto:${EMAIL}`}
-                className="inline-flex items-center gap-2 px-6 py-3 text-sm font-medium bg-[#191916] text-[#F5F3EE] dark:bg-[#F5F3EE] dark:text-[#191916] hover:bg-[#806747] dark:hover:bg-[#C4A47C] transition-colors"
-              >
-                <span>Email Chandan</span>
-                <ArrowUpRight size={15} aria-hidden="true" />
-              </a>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+            <div className="lg:col-span-7">
+              <h2 className="font-editorial font-normal text-4xl sm:text-5xl lg:text-[3.75rem] leading-[1.04] tracking-[-0.015em] text-[#F5F8FA]">
+                Let&apos;s <span className="italic text-[#8FB9D4]">connect.</span>
+              </h2>
+            </div>
+            <div className="lg:col-span-5">
+              <p className="text-[15px] sm:text-base text-[#D2E0E9] leading-[1.7]">
+                Open to Java backend development and software engineering internship or fresher
+                opportunities in Bengaluru.
+              </p>
             </div>
           </div>
+        </Reveal>
 
-          <div className="lg:col-span-7">
-            <dl className="divide-y divide-[#D8D2C7] dark:divide-[#2E2D28] border-t border-b border-[#D8D2C7] dark:border-[#2E2D28]">
-              <div className="py-5 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
-                <dt className="sm:col-span-4 font-mono text-xs uppercase tracking-wider text-[#77736B] dark:text-[#B2ADA3]">
-                  Email
-                </dt>
-                <dd className="sm:col-span-8 flex flex-wrap items-center justify-between gap-3">
-                  <a
-                    href={`mailto:${EMAIL}`}
-                    className="text-base font-medium text-[#191916] dark:text-[#F5F3EE] hover:text-[#806747] dark:hover:text-[#C4A47C] underline underline-offset-4 transition-colors break-all"
-                  >
-                    {EMAIL}
-                  </a>
-                  <button
-                    type="button"
-                    onClick={handleCopyEmail}
-                    className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-[#5E5A52] dark:text-[#B2ADA3] hover:text-[#191916] dark:hover:text-[#F5F3EE] transition-colors cursor-pointer"
-                    aria-label="Copy email address to clipboard"
-                  >
-                    {copied ? (
-                      <>
-                        <Check size={13} aria-hidden="true" />
-                        <span>Copied</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy size={13} aria-hidden="true" />
-                        <span>Copy</span>
-                      </>
-                    )}
-                  </button>
-                </dd>
-              </div>
+        {/* Four clean editorial contact entries — no form, no cards */}
+        <Reveal delay={0.05}>
+          <dl className="divide-y divide-[#2C4254] border-b border-[#2C4254]">
+            {/* EMAIL */}
+            <div className="py-6 sm:py-7 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-baseline">
+              <dt className="md:col-span-3 font-mono text-xs uppercase tracking-[0.16em] text-[#8FB9D4]">
+                Email
+              </dt>
+              <dd className="md:col-span-6 text-lg sm:text-xl font-medium text-[#F5F8FA] break-all">
+                <a
+                  href={`mailto:${EMAIL}`}
+                  className="hover:text-[#8FB9D4] transition-colors"
+                >
+                  {EMAIL}
+                </a>
+              </dd>
+              <dd className="md:col-span-3 flex flex-wrap md:justify-end items-center gap-5">
+                <a
+                  href={`mailto:${EMAIL}`}
+                  className="editorial-link editorial-link-dark font-mono text-xs uppercase tracking-[0.14em] text-[#F5F8FA] hover:text-[#8FB9D4] transition-colors"
+                >
+                  <span>Email Me</span>
+                  <ArrowUpRight size={12} aria-hidden="true" />
+                </a>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.14em] text-[#8FB9D4] hover:text-[#F5F8FA] transition-colors cursor-pointer"
+                  aria-label="Copy email address to clipboard"
+                >
+                  {copied ? (
+                    <>
+                      <Check size={13} aria-hidden="true" />
+                      <span>Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy size={13} aria-hidden="true" />
+                      <span>Copy</span>
+                    </>
+                  )}
+                </button>
+              </dd>
+            </div>
 
-              <div className="py-5 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
-                <dt className="sm:col-span-4 font-mono text-xs uppercase tracking-wider text-[#77736B] dark:text-[#B2ADA3]">
-                  Phone
-                </dt>
-                <dd className="sm:col-span-8">
-                  <a
-                    href={PHONE_HREF}
-                    className="text-base font-medium text-[#191916] dark:text-[#F5F3EE] hover:text-[#806747] dark:hover:text-[#C4A47C] transition-colors"
-                  >
-                    {PHONE_DISPLAY}
-                  </a>
-                </dd>
-              </div>
+            {/* PHONE */}
+            <div className="py-6 sm:py-7 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-baseline">
+              <dt className="md:col-span-3 font-mono text-xs uppercase tracking-[0.16em] text-[#8FB9D4]">
+                Phone
+              </dt>
+              <dd className="md:col-span-6 text-lg sm:text-xl font-medium text-[#F5F8FA]">
+                <a href={PHONE_HREF} className="hover:text-[#8FB9D4] transition-colors">
+                  {PHONE_DISPLAY}
+                </a>
+              </dd>
+              <dd className="md:col-span-3 flex md:justify-end">
+                <a
+                  href={PHONE_HREF}
+                  className="editorial-link editorial-link-dark font-mono text-xs uppercase tracking-[0.14em] text-[#F5F8FA] hover:text-[#8FB9D4] transition-colors"
+                >
+                  <span>Call Me</span>
+                  <ArrowUpRight size={12} aria-hidden="true" />
+                </a>
+              </dd>
+            </div>
 
-              <div className="py-5 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
-                <dt className="sm:col-span-4 font-mono text-xs uppercase tracking-wider text-[#77736B] dark:text-[#B2ADA3]">
-                  Location
-                </dt>
-                <dd className="sm:col-span-8 text-base text-[#191916] dark:text-[#F5F3EE]">
-                  Bangalore, Karnataka, India
-                </dd>
-              </div>
+            {/* GITHUB */}
+            <div className="py-6 sm:py-7 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-baseline">
+              <dt className="md:col-span-3 font-mono text-xs uppercase tracking-[0.16em] text-[#8FB9D4]">
+                GitHub
+              </dt>
+              <dd className="md:col-span-6 text-lg sm:text-xl font-medium text-[#F5F8FA]">
+                <a
+                  href={GITHUB_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#8FB9D4] transition-colors"
+                >
+                  github.com/Chandan-1818
+                </a>
+              </dd>
+              <dd className="md:col-span-3 flex md:justify-end">
+                <a
+                  href={GITHUB_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="editorial-link editorial-link-dark font-mono text-xs uppercase tracking-[0.14em] text-[#F5F8FA] hover:text-[#8FB9D4] transition-colors"
+                >
+                  <span>View GitHub</span>
+                  <ArrowUpRight size={12} aria-hidden="true" />
+                </a>
+              </dd>
+            </div>
 
-              <div className="py-5 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
-                <dt className="sm:col-span-4 font-mono text-xs uppercase tracking-wider text-[#77736B] dark:text-[#B2ADA3]">
-                  GitHub
-                </dt>
-                <dd className="sm:col-span-8">
-                  <a
-                    href="https://github.com/Chandan-1818"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-base font-medium text-[#191916] dark:text-[#F5F3EE] hover:text-[#806747] dark:hover:text-[#C4A47C] underline underline-offset-4 transition-colors"
-                  >
-                    <span>github.com/Chandan-1818</span>
-                    <ArrowUpRight size={14} aria-hidden="true" />
-                  </a>
-                </dd>
-              </div>
-
-              <div className="py-5 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
-                <dt className="sm:col-span-4 font-mono text-xs uppercase tracking-wider text-[#77736B] dark:text-[#B2ADA3]">
-                  LinkedIn
-                </dt>
-                <dd className="sm:col-span-8">
-                  <a
-                    href="https://linkedin.com/in/chandans269"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-base font-medium text-[#191916] dark:text-[#F5F3EE] hover:text-[#806747] dark:hover:text-[#C4A47C] underline underline-offset-4 transition-colors"
-                  >
-                    <span>linkedin.com/in/chandans269</span>
-                    <ArrowUpRight size={14} aria-hidden="true" />
-                  </a>
-                </dd>
-              </div>
-            </dl>
-          </div>
-        </div>
+            {/* LINKEDIN */}
+            <div className="py-6 sm:py-7 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-baseline">
+              <dt className="md:col-span-3 font-mono text-xs uppercase tracking-[0.16em] text-[#8FB9D4]">
+                LinkedIn
+              </dt>
+              <dd className="md:col-span-6 text-lg sm:text-xl font-medium text-[#F5F8FA]">
+                <a
+                  href={LINKEDIN_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#8FB9D4] transition-colors"
+                >
+                  linkedin.com/in/chandans269
+                </a>
+              </dd>
+              <dd className="md:col-span-3 flex md:justify-end">
+                <a
+                  href={LINKEDIN_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="editorial-link editorial-link-dark font-mono text-xs uppercase tracking-[0.14em] text-[#F5F8FA] hover:text-[#8FB9D4] transition-colors"
+                >
+                  <span>Connect on LinkedIn</span>
+                  <ArrowUpRight size={12} aria-hidden="true" />
+                </a>
+              </dd>
+            </div>
+          </dl>
+        </Reveal>
       </div>
     </section>
   );
