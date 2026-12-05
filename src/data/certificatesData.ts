@@ -27,6 +27,17 @@ export const certificatesData: Certificate[] = [
     imageUrl: '/CERTIFICATES/TCS.jpg',
   },
   {
+    id: 'yuva-ai-for-all',
+    title: 'YUVA AI for All',
+    issuer: 'India AI, powered by TCS iON (Tata Consultancy Services)',
+    issueDate: 'December 5, 2026',
+    category: 'ai',
+    categoryLabel: 'AI & Data Training',
+    details: 'Certificate of Completion — YUVA AI for All program offered by India AI',
+    credentialId: 'Certificate ID: 16137-33109387-1016',
+    imageUrl: '/CERTIFICATES/YUVA AI TCS.jpeg',
+  },
+  {
     id: 'cloud-application-developer',
     title: 'Cloud Application Developer',
     issuer: 'NASSCOM / IT-ITeS Sector Skill Council (Recognised by NCVET)',
